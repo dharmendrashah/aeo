@@ -5,6 +5,7 @@ import { brands, competitors, prompts } from "@workspace/lib/db/schema";
 import type { OnboardingPrompt } from "@workspace/lib/onboarding";
 import { eq } from "drizzle-orm";
 import { getBoss } from "@/lib/boss-client";
+import { wakeWorker } from "@/lib/worker-wake";
 import { type BrandJob, brandJobs, cancelLatestBrandJob, IN_FLIGHT_STATES, readBrandJob } from "@/lib/brand-jobs";
 
 const SUGGEST_PROMPTS_QUEUE = "suggest-prompts";
@@ -75,6 +76,7 @@ export async function enqueuePromptSuggestions(input: PromptSuggestionsInput): P
 		competitors: brandCompetitors.map((c) => c.name),
 		count: SUGGESTIONS_PER_RUN,
 	});
+	wakeWorker();
 
 	return { remaining: PROMPT_SUGGESTION_RUNS_PER_DAY - used - 1 };
 }

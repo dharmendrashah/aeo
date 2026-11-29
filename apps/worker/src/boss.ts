@@ -8,6 +8,8 @@ export function getBoss(): PgBoss {
 		connectionString: process.env.DATABASE_URL,
 		schema: "pgboss",
 		maintenanceIntervalSeconds: 30,
+		// A drain run queues its recurring jobs itself; a cron that fires only while one runs would be erratic.
+		schedule: process.env.WORKER_MODE !== "drain",
 	});
 	return boss;
 }

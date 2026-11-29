@@ -10,6 +10,7 @@ import {
 import { GENERATE_REPORT_QUEUE, REPORT_JOB_OPTIONS } from "@workspace/lib/queues/report-jobs";
 import { eq } from "drizzle-orm";
 import { getBoss } from "@/lib/boss-client";
+import { wakeWorker } from "@/lib/worker-wake";
 
 async function getPromptCadenceHours(promptId: string): Promise<number> {
 	const defaultDelayHours = getDefaultDelayHours();
@@ -66,6 +67,7 @@ export async function createPromptJobScheduler(promptId: string, options: Schedu
 			},
 		);
 
+		if (sendImmediate) wakeWorker();
 		console.log(`Created job for prompt ${promptId}${sendImmediate ? "" : ` in ${startAfterSeconds / 3600}h`}`);
 		return true;
 	} catch (error) {
@@ -108,6 +110,7 @@ export async function sendImmediatePromptJob(promptId: string): Promise<boolean>
 	try {
 		const boss = await getBoss();
 		await boss.send(PROCESS_PROMPT_QUEUE, { promptId }, PROMPT_JOB_OPTIONS);
+		wakeWorker();
 		console.log(`Sent immediate job for prompt ${promptId}`);
 		return true;
 	} catch (error) {
@@ -128,6 +131,7 @@ export async function sendReportJob(data: {
 		const boss = await getBoss();
 
 		await boss.send(GENERATE_REPORT_QUEUE, data, REPORT_JOB_OPTIONS);
+		wakeWorker();
 
 		console.log(`Sent report job for report ${reportId}`);
 		return true;

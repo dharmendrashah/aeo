@@ -10,6 +10,7 @@ import { REFRESH_ROLLUPS_QUEUE, ROLLUP_CATCH_UP_QUEUE } from "@workspace/lib/rol
 import { startCredentialRefresh } from "@workspace/lib/secrets";
 import type { PgBoss } from "pg-boss";
 import { startBackfills } from "./backfills";
+import { acquireDrainLock, DRAIN_MODE, queueRecurringJobs, waitUntilDrained } from "./drain";
 import { getBoss } from "./boss";
 import { registerHandlers } from "./handlers";
 import { DERIVE_RUNS_QUEUE, DERIVE_RUNS_QUEUE_OPTIONS, reprocessDays, requestUnjudgedRuns } from "./jobs/derive-runs";
@@ -35,8 +36,12 @@ async function createOrUpdateQueue(
 }
 
 async function main() {
-	console.log("Starting pg-boss worker...");
+	console.log(`Starting pg-boss worker${DRAIN_MODE ? " (drain mode)" : ""}...`);
 	assertRequiredEnv();
+	if (DRAIN_MODE && !(await acquireDrainLock())) {
+		console.log("Another drain run is active; it keeps going until the queue is empty. Exiting.");
+		process.exit(0);
+	}
 	const boss = getBoss();
 
 	// Awaited so a stored credential counts toward the validation below.
@@ -154,6 +159,16 @@ async function main() {
 
 	await registerHandlers(boss);
 	console.log("All handlers registered, worker is ready");
+
+	if (DRAIN_MODE) {
+		// Every run starts here, so the full scans below would repeat every few minutes; the
+		// recurring maintenance and reprocess jobs cover the same ground.
+		await queueRecurringJobs(boss);
+		const reason = await waitUntilDrained();
+		console.log(`Queue drained (${reason}).`);
+		await shutDownGracefully("SIGTERM");
+		return;
+	}
 
 	await requestUnjudgedRuns(db, boss, { days: 30, limit: 50_000 }).then(
 		(unjudged) => unjudged > 0 && console.log(`Asked again to judge ${unjudged} runs`),

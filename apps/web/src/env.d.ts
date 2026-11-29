@@ -62,6 +62,10 @@ declare global {
 			readonly DATAFORSEO_LOGIN: string;
 			readonly DATAFORSEO_PASSWORD: string;
 			readonly BETTER_AUTH_SECRET?: string;
+			readonly WORKER_MODE?: string;
+			readonly WORKER_JOB_NAME?: string;
+			readonly WORKER_DRAIN_IDLE_SECONDS?: string;
+			readonly WORKER_DRAIN_MAX_SECONDS?: string;
 			readonly AUTHENTIK_ISSUER?: string;
 			readonly AUTHENTIK_CLIENT_ID?: string;
 			readonly AUTHENTIK_CLIENT_SECRET?: string;

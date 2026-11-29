@@ -51,6 +51,32 @@ export const ENV_REGISTRY: EnvVarSpec[] = [
 		description: "Session cookie encryption secret.",
 	},
 	{
+		name: "WORKER_MODE",
+		scope: "server",
+		requiredBy: "optional",
+		description:
+			'Set to "drain" to run the worker as a short-lived job (for example a Cloud Run Job started by a scheduler): it works through the queue, then exits once nothing is runnable. Unset keeps the always-on worker.',
+	},
+	{
+		name: "WORKER_JOB_NAME",
+		scope: "server",
+		requiredBy: "optional",
+		description:
+			"Web app only: full name of the Cloud Run Job that runs the worker in drain mode (projects/P/locations/R/jobs/J). When set, the web app starts it as soon as a person-triggered job is queued.",
+	},
+	{
+		name: "WORKER_DRAIN_IDLE_SECONDS",
+		scope: "server",
+		requiredBy: "optional",
+		description: "Drain mode: seconds with nothing runnable before the worker exits (default 30).",
+	},
+	{
+		name: "WORKER_DRAIN_MAX_SECONDS",
+		scope: "server",
+		requiredBy: "optional",
+		description: "Drain mode: longest a single run may last, in seconds (default 5400).",
+	},
+	{
 		name: "AUTHENTIK_ISSUER",
 		scope: "server",
 		requiredBy: ["authentik"],

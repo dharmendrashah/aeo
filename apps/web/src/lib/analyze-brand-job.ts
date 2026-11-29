@@ -7,6 +7,7 @@
 import { extractDomain } from "@workspace/lib/citations/domain-categories";
 import { cleanOnboardingUrl, type OnboardingSuggestion } from "@workspace/lib/onboarding";
 import { getBoss } from "@/lib/boss-client";
+import { wakeWorker } from "@/lib/worker-wake";
 import { cancelLatestBrandJob, IN_FLIGHT_STATES, latestBrandJob, readBrandJob } from "@/lib/brand-jobs";
 
 const ANALYZE_BRAND_QUEUE = "analyze-brand";
@@ -62,6 +63,7 @@ export async function enqueueAnalyzeBrand(input: AnalyzeBrandInput): Promise<voi
 	}
 
 	await boss.send(ANALYZE_BRAND_QUEUE, input);
+	wakeWorker();
 }
 
 export async function getAnalyzeBrandStatus(brandId: string): Promise<AnalyzeBrandStatus> {
