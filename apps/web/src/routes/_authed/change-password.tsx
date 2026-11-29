@@ -26,7 +26,7 @@ export const Route = createFileRoute("/_authed/change-password")({
 function ChangePasswordPage() {
 	const { clientConfig } = useRouteContext({ strict: false }) as { clientConfig?: ClientConfig };
 
-	if (clientConfig?.mode === "demo" || clientConfig?.mode === "whitelabel") {
+	if (clientConfig?.mode === "demo" || clientConfig?.mode === "whitelabel" || clientConfig?.mode === "authentik") {
 		return (
 			<FullPageCard
 				title="Change Password"

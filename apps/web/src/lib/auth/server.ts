@@ -7,6 +7,7 @@
  * This is the single source of truth for the server-side auth object.
  * All server functions, middleware, and route handlers import from here.
  */
+import { getAuthentikAuthOptions } from "@workspace/deployment/auth-hooks/authentik";
 import { getCloudAuthOptions } from "@workspace/deployment/auth-hooks/cloud";
 import { getWhitelabelAuthOptions } from "@workspace/deployment/auth-hooks/whitelabel";
 import { type CreateAuthOptions, createAuth } from "@workspace/lib/auth/server";
@@ -43,6 +44,8 @@ function getDeploymentAuthOptions(): CreateAuthOptions | undefined {
 	switch (process.env.DEPLOYMENT_MODE) {
 		case "whitelabel":
 			return getWhitelabelAuthOptions();
+		case "authentik":
+			return getAuthentikAuthOptions();
 		case "demo":
 			// Demo deployments authenticate only the provisioned demo user.
 			return { disableSignUp: true };

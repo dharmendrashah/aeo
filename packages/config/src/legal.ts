@@ -22,7 +22,7 @@ export function legalUrl(slug: string): string {
 
 /** Whitelabel deployments run under someone else's agreements, not ours. */
 export function showsLegalLinks(mode: DeploymentMode | undefined): boolean {
-	return mode === "cloud" || mode === "demo" || mode === "local";
+	return mode === "cloud" || mode === "demo" || mode === "local" || mode === "authentik";
 }
 
 /** Self-hosted deployments are governed by whoever runs them, so only ours ask for cookie consent. */

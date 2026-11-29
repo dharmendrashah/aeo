@@ -26,7 +26,7 @@ import type { CreateAuthOptions } from "@workspace/lib/auth/server";
 
 type SmokeMode = DeploymentMode;
 
-const SMOKE_MODES: SmokeMode[] = ["local", "demo", "whitelabel", "cloud"];
+const SMOKE_MODES: SmokeMode[] = ["local", "demo", "whitelabel", "cloud", "authentik"];
 
 /**
  * Canonical minimal env that should satisfy each mode's startup requirements.
@@ -73,6 +73,15 @@ const MINIMAL_ENV: Record<SmokeMode, Record<string, string>> = {
 		VITE_APP_URL: "https://smoke.example.com/",
 		VITE_OPTIMIZATION_URL_TEMPLATE: "https://parent.example.com/optimize?org_id={brandId}&prompt={prompt}",
 	},
+	authentik: {
+		...SHARED_ENV,
+		DEPLOYMENT_MODE: "authentik",
+		APP_URL: "http://localhost:3000",
+		ELMO_ENCRYPTION_KEY: Buffer.alloc(32, 1).toString("base64"),
+		AUTHENTIK_ISSUER: "https://auth.example.com/application/o/smoke/",
+		AUTHENTIK_CLIENT_ID: "smoke-client-id",
+		AUTHENTIK_CLIENT_SECRET: "smoke-client-secret",
+	},
 	cloud: {
 		...SHARED_ENV,
 		DEPLOYMENT_MODE: "cloud",
@@ -107,6 +116,7 @@ function getAuthOptions(
 	mode: SmokeMode,
 	getWhitelabelAuthOptions: AuthOptionsGetter,
 	getCloudAuthOptions: AuthOptionsGetter,
+	getAuthentikAuthOptions: AuthOptionsGetter,
 ) {
 	switch (mode) {
 		case "demo":
@@ -115,6 +125,8 @@ function getAuthOptions(
 			return getWhitelabelAuthOptions();
 		case "cloud":
 			return getCloudAuthOptions();
+		case "authentik":
+			return getAuthentikAuthOptions();
 		default:
 			// Mirrors apps/web's getDeploymentAuthOptions default branch. Local's
 			// real databaseHooks fire only at user-create runtime, not at init, so
@@ -157,7 +169,8 @@ async function checkAuthInit(mode: SmokeMode): Promise<string[]> {
 		const { createAuth } = await import("@workspace/lib/auth/server");
 		const { getWhitelabelAuthOptions } = await import("@workspace/deployment/auth-hooks/whitelabel");
 		const { getCloudAuthOptions } = await import("@workspace/deployment/auth-hooks/cloud");
-		const options = getAuthOptions(mode, getWhitelabelAuthOptions, getCloudAuthOptions);
+		const { getAuthentikAuthOptions } = await import("@workspace/deployment/auth-hooks/authentik");
+		const options = getAuthOptions(mode, getWhitelabelAuthOptions, getCloudAuthOptions, getAuthentikAuthOptions);
 		const auth = createAuth(options);
 		// Initialization rejects against the dummy DATABASE_URL; left alone that is
 		// an unhandled rejection and takes the runner down mid-sweep.

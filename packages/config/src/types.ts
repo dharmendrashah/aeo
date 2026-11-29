@@ -1,4 +1,4 @@
-export type DeploymentMode = "whitelabel" | "local" | "demo" | "cloud";
+export type DeploymentMode = "whitelabel" | "local" | "demo" | "cloud" | "authentik";
 
 export interface FeaturesConfig {
 	readOnly: boolean;

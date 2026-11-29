@@ -21,7 +21,7 @@ export interface EnvVarSpec {
 	description: string;
 }
 
-const VALIDATED_MODES: DeploymentMode[] = ["local", "demo", "whitelabel", "cloud"];
+const VALIDATED_MODES: DeploymentMode[] = ["local", "demo", "whitelabel", "cloud", "authentik"];
 
 export const ENV_REGISTRY: EnvVarSpec[] = [
 	{
@@ -49,6 +49,31 @@ export const ENV_REGISTRY: EnvVarSpec[] = [
 		scope: "server",
 		requiredBy: VALIDATED_MODES,
 		description: "Session cookie encryption secret.",
+	},
+	{
+		name: "AUTHENTIK_ISSUER",
+		scope: "server",
+		requiredBy: ["authentik"],
+		description:
+			"Authentik OIDC issuer for this app, e.g. https://auth.example.com/application/o/aeo/ (the trailing slash is optional).",
+	},
+	{
+		name: "AUTHENTIK_CLIENT_ID",
+		scope: "server",
+		requiredBy: ["authentik"],
+		description: "Client ID of the Authentik OAuth2 provider.",
+	},
+	{
+		name: "AUTHENTIK_CLIENT_SECRET",
+		scope: "server",
+		requiredBy: ["authentik"],
+		description: "Client secret of the (confidential) Authentik OAuth2 provider.",
+	},
+	{
+		name: "AUTHENTIK_ADMIN_GROUP",
+		scope: "server",
+		requiredBy: "optional",
+		description: 'Authentik group whose members become Elmo platform admins. Defaults to "authentik Admins".',
 	},
 	{
 		name: "AUTH0_DOMAIN",
@@ -240,7 +265,7 @@ export const ENV_REGISTRY: EnvVarSpec[] = [
 		scope: "server",
 		// Local only: the CLI generates it on init and backfills it on upgrade. The
 		// hosted modes store no credentials of their own.
-		requiredBy: ["local"],
+		requiredBy: ["local", "authentik"],
 		description:
 			"Base64-encoded 32-byte key used to encrypt provider credentials stored in the database. Generate one with: openssl rand -base64 32",
 	},

@@ -22,6 +22,16 @@ export const Route = createFileRoute("/auth/logout")({
 					});
 				}
 
+				if (process.env.DEPLOYMENT_MODE === "authentik" && process.env.AUTHENTIK_ISSUER) {
+					const issuer = process.env.AUTHENTIK_ISSUER;
+					const endSession = new URL("end-session/", issuer.endsWith("/") ? issuer : `${issuer}/`);
+					endSession.searchParams.set("post_logout_redirect_uri", baseUrl);
+					return new Response(null, {
+						status: 302,
+						headers: { Location: endSession.toString() },
+					});
+				}
+
 				return new Response(null, {
 					status: 302,
 					headers: { Location: baseUrl },

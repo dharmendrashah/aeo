@@ -37,6 +37,20 @@ export const FEATURES_BY_MODE: Record<DeploymentMode, FeaturesConfig> = {
 		reportGeneration: true,
 		teamInvites: false,
 	},
+	// Multi-user self-hosted: Authentik signs people in, they share one organization.
+	authentik: {
+		promotesCloud: false,
+		readOnly: false,
+		showOptimizeButton: false,
+		canCreateBrands: true,
+		platformPicksEditable: true,
+		canEditOrganizations: true,
+		canCreateOrganizations: false,
+		selfServeSignup: false,
+		billing: false,
+		reportGeneration: true,
+		teamInvites: false,
+	},
 	whitelabel: {
 		promotesCloud: false,
 		readOnly: false,

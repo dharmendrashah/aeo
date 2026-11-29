@@ -100,9 +100,10 @@ export const ENV_REQUIREMENTS: Record<DeploymentMode, EnvRequirement[]> = {
 	demo: buildRequirements("demo"),
 	whitelabel: buildRequirements("whitelabel"),
 	cloud: buildRequirements("cloud"),
+	authentik: buildRequirements("authentik"),
 };
 
-const VALID_MODES: DeploymentMode[] = ["local", "demo", "whitelabel", "cloud"];
+const VALID_MODES: DeploymentMode[] = ["local", "demo", "whitelabel", "cloud", "authentik"];
 
 export function getDeploymentModeFromEnv(env: EnvMap = process.env): DeploymentMode {
 	const mode = env.DEPLOYMENT_MODE?.toLowerCase();

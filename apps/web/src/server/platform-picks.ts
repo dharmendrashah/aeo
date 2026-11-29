@@ -116,7 +116,8 @@ async function selfHostedCostBasis(brand: {
 	id: string;
 	delayOverrideHours: number | null;
 }): Promise<ModelPickerState["costBasis"]> {
-	if (getDeployment().mode !== "local") return null;
+	const { mode } = getDeployment();
+	if (mode !== "local" && mode !== "authentik") return null;
 
 	const [row] = await db
 		.select({ value: count() })

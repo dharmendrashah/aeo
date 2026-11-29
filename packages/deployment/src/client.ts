@@ -16,6 +16,7 @@ const OPTIMIZE_BUTTON_BY_MODE: Record<ClientConfig["mode"], OptimizeButtonCompon
 			optimizationUrlTemplate: props.optimizationUrlTemplate ?? "",
 		}),
 	cloud: OptimizeButtonStub,
+	authentik: OptimizeButtonStub,
 };
 
 export function getOptimizeButtonForMode(mode: ClientConfig["mode"]): OptimizeButtonComponent {

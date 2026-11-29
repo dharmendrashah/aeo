@@ -92,6 +92,10 @@ function LoginPage() {
 		return <SSOLogin destination={destination} />;
 	}
 
+	if (mode === "authentik") {
+		return <SSOLogin destination={destination} providerId="authentik" />;
+	}
+
 	if (mode === "demo") {
 		return <DemoLogin destination={destination} />;
 	}
@@ -112,14 +116,20 @@ function LoginPage() {
 	);
 }
 
-export function SSOLogin({ destination = "/app" }: { destination?: string }) {
+export function SSOLogin({
+	destination = "/app",
+	providerId = "auth0-whitelabel",
+}: {
+	destination?: string;
+	providerId?: string;
+}) {
 	const [error, setError] = useState<string | null>(null);
 
 	useEffect(() => {
 		let cancelled = false;
 
 		authClient.signIn
-			.sso({ providerId: "auth0-whitelabel", callbackURL: destination })
+			.sso({ providerId, callbackURL: destination })
 			.then((result) => {
 				if (cancelled) return;
 				if (result.error) {
