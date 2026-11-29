@@ -51,6 +51,7 @@ const FANOUT_SUPPORT: Record<string, FanoutSupport> = {
 	"perplexity:dataforseo": NEVER,
 
 	"mistral:mistral-api": SUPPORTED,
+	"*:google-api": NEVER,
 
 	"*:openrouter": NEVER,
 	"*:stub": NEVER,

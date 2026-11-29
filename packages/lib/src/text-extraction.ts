@@ -628,6 +628,7 @@ const EXTRACTORS: Record<string, Extractor> = {
 	"google-ai-mode": DATAFORSEO,
 	"google-ai-overview": DATAFORSEO,
 	openrouter: { text: extractTextFromOpenRouter, citations: extractCitationsFromOpenRouter },
+	"google-api": { text: extractTextFromOpenRouter, citations: extractCitationsFromOpenRouter },
 	searchapi: { text: extractTextFromSearchapi, citations: extractCitationsFromSearchapi },
 	olostep: { text: extractTextFromOlostep, citations: extractCitationsFromOlostep },
 	brightdata: { text: extractTextFromBrightdata, citations: extractCitationsFromBrightdata },
