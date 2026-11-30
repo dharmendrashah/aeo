@@ -10,6 +10,7 @@
 		"includes": [
 			"apps/**",
 			"packages/**",
+			"scripts/ci/**",
 			"!**/node_modules",
 			"!packages/ui/src/components",
 			"!**/routeTree.gen.ts",
