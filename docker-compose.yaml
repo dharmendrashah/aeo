@@ -1,7 +1,7 @@
 name: elmo-aeo
 
 x-build: &build
-  context: ./elmo
+  context: .
   dockerfile: docker/Dockerfile
 
 services:

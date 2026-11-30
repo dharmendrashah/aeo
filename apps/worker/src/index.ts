@@ -10,8 +10,8 @@ import { REFRESH_ROLLUPS_QUEUE, ROLLUP_CATCH_UP_QUEUE } from "@workspace/lib/rol
 import { startCredentialRefresh } from "@workspace/lib/secrets";
 import type { PgBoss } from "pg-boss";
 import { startBackfills } from "./backfills";
-import { acquireDrainLock, DRAIN_MODE, queueRecurringJobs, waitUntilDrained } from "./drain";
 import { getBoss } from "./boss";
+import { acquireDrainLock, DRAIN_MODE, queueRecurringJobs, waitUntilDrained } from "./drain";
 import { registerHandlers } from "./handlers";
 import { DERIVE_RUNS_QUEUE, DERIVE_RUNS_QUEUE_OPTIONS, reprocessDays, requestUnjudgedRuns } from "./jobs/derive-runs";
 import {

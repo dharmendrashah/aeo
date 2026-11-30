@@ -1,0 +1,63 @@
+# Enforces the contribution workflow on every pull request: issue-linked
+# feature branch, conventional title, tests that accompany changed code, and no
+# new `any`, non-null assertions or ts-ignore in the files the PR touches.
+# The rules and their rationale are in AGENTS.md.
+
+name: PR Policy
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  policy:
+    name: Policy
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    env:
+      BASE_REF: origin/${{ github.base_ref }}
+      PR_BRANCH: ${{ github.head_ref }}
+      PR_TITLE: ${{ github.event.pull_request.title }}
+      PR_BODY: ${{ github.event.pull_request.body }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6.1.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --ignore-scripts
+
+      - name: Branch name, title and linked issue
+        run: pnpm policy:pr
+
+      - name: Tests accompany changed code
+        run: pnpm policy:tests
+
+      - name: No new any, non-null assertions or ts-ignore
+        run: pnpm lint:strict
+
+      - name: Policy scripts type check
+        run: pnpm check-types:ci
+
+      - name: Policy scripts tests
+        run: pnpm test:scripts

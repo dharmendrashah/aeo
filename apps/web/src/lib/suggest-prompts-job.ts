@@ -5,8 +5,8 @@ import { brands, competitors, prompts } from "@workspace/lib/db/schema";
 import type { OnboardingPrompt } from "@workspace/lib/onboarding";
 import { eq } from "drizzle-orm";
 import { getBoss } from "@/lib/boss-client";
-import { wakeWorker } from "@/lib/worker-wake";
 import { type BrandJob, brandJobs, cancelLatestBrandJob, IN_FLIGHT_STATES, readBrandJob } from "@/lib/brand-jobs";
+import { wakeWorker } from "@/lib/worker-wake";
 
 const SUGGEST_PROMPTS_QUEUE = "suggest-prompts";
 const SUGGESTIONS_PER_RUN = 5;

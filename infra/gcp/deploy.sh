@@ -71,7 +71,7 @@ if ! gc secrets describe elmo-db-password >/dev/null 2>&1; then
 fi
 
 say "Authentik: register $APP_URL (and localhost) for the aeo application"
-python3 "$ROOT/scripts/authentik-setup.py" --app-url "$APP_URL" --app-url http://localhost:3410
+python3 "$ROOT/infra/authentik/setup.py" --app-url "$APP_URL" --app-url http://localhost:3410
 
 say "Secrets"
 for key in $SECRET_KEYS; do
@@ -98,7 +98,7 @@ WORKER_ENV_YAML="$(mktemp)"
 say "Building images (Cloud Build)"
 gc artifacts repositories describe "$AR_REPO" --location="$REGION" >/dev/null 2>&1 \
   || gc artifacts repositories create "$AR_REPO" --repository-format=docker --location="$REGION"
-gc builds submit "$ROOT/elmo" --config="$HERE/cloudbuild.yaml" --substitutions="_REPO=$REGISTRY"
+gc builds submit "$ROOT" --config="$HERE/cloudbuild.yaml" --substitutions="_REPO=$REGISTRY"
 
 COMMON_JOB="--region=$REGION --service-account=$RUNTIME_SA --set-cloudsql-instances=$SQL_CONN"
 

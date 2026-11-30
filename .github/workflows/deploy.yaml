@@ -1,0 +1,56 @@
+# Deploys to Cloud Run when main changes. main is protected, so everything that
+# reaches it has already passed the required checks on its pull request.
+#
+# Skipped until the repository variable GCP_WORKLOAD_IDENTITY_PROVIDER exists,
+# which infra/gcp/setup-github-deploy.sh creates. No keys are stored: GitHub's
+# OIDC token is exchanged for short-lived credentials.
+
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "**/*.md"
+      - "apps/www/**"
+      - "packages/docs/**"
+      - ".github/ISSUE_TEMPLATE/**"
+      - ".github/pull_request_template.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+# Queued, never cancelled: a half-finished rollout is worse than a late one.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy to Cloud Run
+    if: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment: production
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+
+      - name: Setup gcloud
+        uses: google-github-actions/setup-gcloud@v3
+
+      - name: Release
+        env:
+          PROJECT: ${{ vars.GCP_PROJECT }}
+          REGION: ${{ vars.GCP_REGION }}
+          IMAGE_TAG: ${{ github.sha }}
+        run: infra/gcp/release.sh

@@ -1,6 +1,10 @@
 # Shared settings for the Google Cloud scripts. Sourced, not run.
-PROJECT="${PROJECT:-automate-linkedin-511215}"
-REGION="${REGION:-asia-south1}"
+HERE_CONFIG="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# Untracked, per-machine settings (PROJECT, REGION, SQL_INSTANCE, ...).
+# shellcheck disable=SC1091
+[ ! -f "$HERE_CONFIG/local.env" ] || . "$HERE_CONFIG/local.env"
+PROJECT="${PROJECT:?set PROJECT (environment or infra/gcp/local.env)}"
+REGION="${REGION:?set REGION (environment or infra/gcp/local.env)}"
 
 AR_REPO="elmo"
 WEB_SERVICE="elmo-web"
