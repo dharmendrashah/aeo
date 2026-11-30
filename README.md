@@ -29,12 +29,13 @@ Creates or updates the `aeo` provider and application, and writes `AUTHENTIK_*` 
 
 ## Deploy
 
-First-time provisioning (Cloud SQL, secrets, jobs, service, scheduler):
+The app uses its own database and login role on an existing Postgres server (TLS on, no certificate verification because the server uses a private CA). First-time provisioning:
 
 ```bash
-printf 'PROJECT=<gcp-project>\nREGION=<region>\nSQL_INSTANCE=<instance>\n' > infra/gcp/local.env
+printf 'PROJECT=<gcp-project>\nREGION=<region>\n' > infra/gcp/local.env
 gcloud auth login
-infra/gcp/deploy.sh
+ADMIN_DATABASE_URL='postgresql://admin:...@host:5432/postgres' infra/gcp/create-database.sh
+infra/gcp/deploy.sh      # images, secrets, jobs, service, scheduler
 ```
 
 Releases happen automatically when a pull request merges into `main` (see below). One-time CI setup: `infra/gcp/setup-github-deploy.sh`.

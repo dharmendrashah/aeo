@@ -1,6 +1,6 @@
 # Shared settings for the Google Cloud scripts. Sourced, not run.
 HERE_CONFIG="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-# Untracked, per-machine settings (PROJECT, REGION, SQL_INSTANCE, ...).
+# Untracked, per-machine settings (PROJECT, REGION).
 # shellcheck disable=SC1091
 [ ! -f "$HERE_CONFIG/local.env" ] || . "$HERE_CONFIG/local.env"
 PROJECT="${PROJECT:?set PROJECT (environment or infra/gcp/local.env)}"
@@ -17,12 +17,6 @@ RUNTIME_SA_NAME="elmo-runtime"
 SCHEDULER_SA_NAME="elmo-scheduler"
 RUNTIME_SA="$RUNTIME_SA_NAME@$PROJECT.iam.gserviceaccount.com"
 SCHEDULER_SA="$SCHEDULER_SA_NAME@$PROJECT.iam.gserviceaccount.com"
-
-# Cloud SQL: an existing instance (for example the one Authentik uses), or CREATE_SQL=1 to make one.
-SQL_INSTANCE="${SQL_INSTANCE:-}"
-SQL_TIER="${SQL_TIER:-db-g1-small}"
-DB_NAME="elmo"
-DB_USER="elmo"
 
 # Secrets taken from ../../.env and stored in Secret Manager under the same name.
 SECRET_KEYS="GOOGLE_GENERATIVE_AI_API_KEY BETTER_AUTH_SECRET ELMO_ENCRYPTION_KEY AUTHENTIK_CLIENT_SECRET"
