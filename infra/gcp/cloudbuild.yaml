@@ -1,0 +1,23 @@
+# Builds the three images from elmo/docker/Dockerfile in parallel.
+# gcloud builds submit ../../elmo --config cloudbuild.yaml --substitutions=_REPO=REGION-docker.pkg.dev/PROJECT/elmo
+steps:
+  - id: web
+    name: gcr.io/cloud-builders/docker
+    args: [build, --target, web, -f, docker/Dockerfile, -t, "${_REPO}/web:latest", .]
+    waitFor: ["-"]
+  - id: worker
+    name: gcr.io/cloud-builders/docker
+    args: [build, --target, worker, -f, docker/Dockerfile, -t, "${_REPO}/worker:latest", .]
+    waitFor: ["-"]
+  - id: migrate
+    name: gcr.io/cloud-builders/docker
+    args: [build, --target, migrate, -f, docker/Dockerfile, -t, "${_REPO}/migrate:latest", .]
+    waitFor: ["-"]
+images:
+  - "${_REPO}/web:latest"
+  - "${_REPO}/worker:latest"
+  - "${_REPO}/migrate:latest"
+options:
+  machineType: E2_HIGHCPU_8
+  logging: CLOUD_LOGGING_ONLY
+timeout: 3000s

@@ -1,0 +1,61 @@
+name: elmo-aeo
+
+x-build: &build
+  context: ./elmo
+  dockerfile: docker/Dockerfile
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: elmo
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    ports:
+      - "127.0.0.1:5439:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  db-migrate:
+    build:
+      <<: *build
+      target: migrate
+    environment:
+      - DATABASE_URL=postgres://postgres:postgres@postgres:5432/elmo
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  web:
+    build:
+      <<: *build
+      target: web
+    env_file:
+      - path: .env
+        required: true
+    ports:
+      - "127.0.0.1:3410:3000"
+    depends_on:
+      db-migrate:
+        condition: service_completed_successfully
+
+  worker:
+    build:
+      <<: *build
+      target: worker
+    env_file:
+      - path: .env
+        required: true
+    stop_grace_period: 35s
+    depends_on:
+      db-migrate:
+        condition: service_completed_successfully
+
+volumes:
+  postgres_data:
