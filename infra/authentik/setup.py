@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Create-or-update the `aeo` OAuth2 provider and application in Authentik.
 
-Idempotent. Copies flows, signing key and scope mappings from the `crm` provider.
-Reads AUTHENTIK_TOKEN from ../../planner/.env (or the environment); writes
-AUTHENTIK_* settings for Elmo into ../.env.
+Idempotent. Copies flows, signing key and scope mappings from an existing
+confidential OAuth2 provider (AUTHENTIK_TEMPLATE_PROVIDER_PK).
 
-    python3 scripts/authentik-setup.py [--app-url http://localhost:3410 --app-url https://...]
+Environment: AUTHENTIK_BASE_URL (https://auth.example.com), AUTHENTIK_TOKEN (or in
+the repo's .env), AUTHENTIK_TEMPLATE_PROVIDER_PK. Writes AUTHENTIK_* for Elmo into .env.
+
+    python3 infra/authentik/setup.py --app-url http://localhost:3410 [--app-url https://...]
 """
 import argparse
 import json
@@ -17,11 +19,15 @@ import urllib.error
 import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.dirname(HERE)
-BASE = "https://auth.staging.elitale.com"
-API = f"{BASE}/api/v3"
+ROOT = os.path.dirname(os.path.dirname(HERE))
 SLUG = "aeo"
-SOURCE_PROVIDER_PK = 8  # crm: confidential client using better-auth's SSO callback
+
+
+def required(name):
+    value = os.environ.get(name) or read_env(os.path.join(ROOT, ".env")).get(name)
+    if not value:
+        sys.exit(f"{name} is required (environment or {ROOT}/.env)")
+    return value
 
 
 def read_env(path):
@@ -34,11 +40,10 @@ def read_env(path):
     return out
 
 
-TOKEN = os.environ.get("AUTHENTIK_TOKEN") or read_env(
-    os.path.join(ROOT, "..", "planner", ".env")
-).get("AUTHENTIK_TOKEN")
-if not TOKEN:
-    sys.exit("AUTHENTIK_TOKEN not found")
+BASE = required("AUTHENTIK_BASE_URL").rstrip("/")
+API = f"{BASE}/api/v3"
+TOKEN = required("AUTHENTIK_TOKEN")
+SOURCE_PROVIDER_PK = int(required("AUTHENTIK_TEMPLATE_PROVIDER_PK"))
 
 
 def call(method, path, body=None):
