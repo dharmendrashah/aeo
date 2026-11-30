@@ -2,6 +2,8 @@
 
 ## What this is
 
+This repository (`aeo`) is a fork of upstream Elmo, deployed as a multi-user app. It adds a Gemini provider (`google-api`), an `authentik` deployment mode (OIDC sign-in, shared organization) and a worker drain mode for Cloud Run. Everything below describes the code base as a whole.
+
 Elmo is an open-source AI visibility platform (Answer Engine Optimization): it tracks how AI answer engines like ChatGPT, Claude, Perplexity, Gemini, and Google AI Overviews mention, cite, and describe brands. It is a **pnpm + Turborepo monorepo** on **Node.js 24** (enforced via `engines`), **TypeScript**, and **PostgreSQL**.
 
 - `apps/web` — product dashboard (TanStack Start + Vite, port 3000)
@@ -26,18 +28,33 @@ Full setup instructions are in the developer guide at `packages/docs/content/doc
 - `pnpm format` — Biome format
 - `pnpm lint` — Biome check (errors only; warnings are not gated)
 - `pnpm lint:fix` — apply everything Biome can fix on its own
-- Migrations: from `packages/lib`, `pnpm exec drizzle-kit migrate` (NEVER RUN THESE UNLESS EXPLICITLY INSTRUCTED BY THE USER)
 - E2E tests need Playwright browsers (`pnpm exec playwright install`) and a running app; they are separate from unit tests
 - shadcn components: always install with the CLI (`pnpm dlx shadcn@latest add <component>`, from `packages/ui` or `apps/www` — each has its own `components.json`) — never hand-create them
 
-Don't run formatting, linting, type checks, or tests after every change — only to diagnose what you're working on, or when asked.
-
-Before handing work back or opening a PR, run `pnpm lint` and get it passing; CI fails on it. `pnpm lint:fix` handles the rest. Never silence a lint error with `biome-ignore` — fix the code.
+Run the unit tests of the package you are changing as you work. Before opening a pull request, run everything CI runs: `pnpm lint`, `pnpm lint:strict`, `pnpm test`, `pnpm test:scripts`, `pnpm check-types:ci`, and the type check of each package you touched. `pnpm lint:fix` handles most formatting. Never silence a lint error with `biome-ignore` — fix the code.
 
 ## Tests
 
-- Add tests for the purpose and externally observable behavior of the code, not its implementation shape. Do not test that internal helpers, component structure, configuration objects, or incidental markup have a particular form unless that form is itself a supported contract.
-- Prefer tests that exercise a user outcome, public API, business rule, failure mode, or regression. A refactor that preserves behavior should not require test changes.
+Every source file is covered by unit tests, and every user-facing behavior by an end-to-end test.
+
+- **Unit tests** sit beside the file as `<name>.test.ts` (or `.test.tsx`) and run with Vitest; the CI scripts under `scripts/ci` use `node:test`. Cover the public behavior of the file: business rules, edge cases and failure modes, plus a regression test for every bug fix. Do not test internal helpers, markup shape or configuration objects unless that form is a supported contract. A refactor that preserves behavior must not need test changes.
+- **End-to-end tests** live in `e2e/tests` (Playwright, by deployment mode and `shared`) and `e2e/bruno` (API). A change to a route in `apps/web/src/routes` or a server function in `apps/web/src/server` comes with an e2e change that exercises it as a user would.
+- Write the failing test first, then the code. Tests must be deterministic: no network, no real providers (use the `stub` provider), no dependence on time or ordering.
+
+CI enforces this on the files a pull request changes (`pnpm policy:tests`):
+
+1. each changed source file has a sibling unit test;
+2. a pull request that changes source also adds or updates a test;
+3. a change to user-facing code also changes something under `e2e/tests` or `e2e/bruno`.
+
+Generated files, declarations, barrels, type-only and constants files, migrations, shadcn components and `apps/www` are exempt. Code that predates this policy is not blocked, but it must meet it the first time it is touched. If a rule genuinely does not apply, add a line `Test-Exemption: <reason>` to the pull request description; the reason is reviewed like any other part of the change. Coverage percentages are not measured yet.
+
+## Typing and design
+
+- TypeScript is strict. Do not add `any`, non-null assertions (`!`), `@ts-ignore` or `@ts-expect-error`; use `unknown` and narrow it, or model the type. CI rejects new ones in changed files (`pnpm lint:strict`). Prefer `readonly`, discriminated unions and exhaustive `switch` statements.
+- New standalone code (scripts, packages) enables the stricter flags used in `scripts/ci/tsconfig.json`: `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `noImplicitOverride`, `noUnusedLocals`, `noUnusedParameters`.
+- SOLID, KISS, YAGNI. One reason to change per module; depend on small interfaces, not concrete I/O; keep the pure decision logic separate from the thin code that reads files, env or the network, so the logic is unit-testable. Build what the issue asks for, not what it might need later.
+- Follow the existing layout: shared logic in `packages/lib`, configuration and env contracts in `packages/config`, deployment-mode behavior in `packages/deployment`, app-specific code in `apps/*`, tests beside the code, end-to-end tests in `e2e`. Create a new package only when two apps need the code.
 
 ## Package management and supply-chain security
 
@@ -52,11 +69,19 @@ Before handing work back or opening a PR, run `pnpm lint` and get it passing; CI
 
 ## Git workflow
 
-- Work happens in PRs against `main`.
-- Commit as you go: small, atomic commits that show real progress. Don't rewrite history (amend, rebase, force-push) to make it look tidy afterward.
-- Commit subjects are plain imperative sentences — no conventional-commit prefixes. Write `paginate top cited domains`, not `feat(web): paginate top cited domains`.
-- Don't bump package versions; releases go through Changesets.
+Every change travels the same path: **issue, feature branch, pull request, green CI, squash merge, automatic deploy.**
+
+1. **Issue first.** Open an issue (feature or bug template) with a goal and acceptance criteria. Each criterion should map to a test.
+2. **Branch from an up-to-date `main`**: `<type>/<issue-number>-<short-description>`, for example `feat/12-report-export`. Types: `feat`, `fix`, `chore`, `docs`, `refactor`, `test`, `ci`, `perf`, `build`. One issue per branch.
+3. **Commit as you go**: small, atomic commits written as Conventional Commits (`feat(web): paginate top cited domains`). Don't rewrite pushed history.
+4. **Open a pull request into `main`** titled as a Conventional Commit (72 characters or fewer; it becomes the squashed commit subject), with `Closes #<issue>` in the description and the checklist completed.
+5. **CI must pass.** Required checks: `Build`, `E2E Integration Tests`, `Scheduling Policy Verification`, `Smoke`, and `Policy` (branch name, title, linked issue, test policy, strict typing). The `PR Policy` workflow enforces the conventions in steps 2 to 4.
+6. **Squash-merge.** Merge commits and rebase merges are disabled; the branch is deleted on merge. Nobody pushes to `main` directly.
+7. **Merging to `main` deploys** to Cloud Run (`.github/workflows/deploy.yaml`, `infra/gcp/release.sh`): build, migrate, roll out, health check. A failed deploy is fixed forward with a new issue and branch, or rolled back with the command in `release.sh`.
+
+- Don't bump package versions. This fork is not published, so there are no changesets.
 - Don't add coding-agent attribution (such as "Generated with …" lines or `Co-Authored-By` trailers) to commit messages or PR descriptions.
+- Migrations: from `packages/lib`, `pnpm exec drizzle-kit migrate` runs only in the deployed `migrate` job; never run it against a shared database by hand unless explicitly instructed.
 
 ## Private data
 
@@ -76,10 +101,3 @@ Before handing work back or opening a PR, run `pnpm lint` and get it passing; CI
 - Use APA Style title case for all non-prose text: titles, headings, buttons, links used as actions, nav items, tabs, form labels, table headers, and chart titles.
 - Sentences and prose stay in sentence case.
 - Elmo has no dark mode. Never design or implement anything for one.
-
-## Changesets
-
-- Add one only for **user-facing** changes (something an end user of the product would notice). Internal refactors, dependency bumps, and CI tweaks don't get one.
-- Keep it to one short, product-focused sentence; default to `patch`; scope it to the packages actually affected.
-- If a non-package directory (like `e2e/`) breaks Changesets tooling, fix the tooling configuration rather than inventing versions.
-- Never create a changeset for `apps/www`.

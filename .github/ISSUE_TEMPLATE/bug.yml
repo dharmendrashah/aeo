@@ -1,0 +1,24 @@
+name: Bug
+description: Something behaves differently than it should.
+labels: [bug]
+body:
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected and actual behavior
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: The fix starts with a failing test that follows these steps.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Deployment mode and version
+      placeholder: authentik, commit abc1234
+    validations:
+      required: false
