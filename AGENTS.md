@@ -75,7 +75,7 @@ Every change travels the same path: **issue, feature branch, pull request, green
 2. **Branch from an up-to-date `main`**: `<type>/<issue-number>-<short-description>`, for example `feat/12-report-export`. Types: `feat`, `fix`, `chore`, `docs`, `refactor`, `test`, `ci`, `perf`, `build`. One issue per branch.
 3. **Commit as you go**: small, atomic commits written as Conventional Commits (`feat(web): paginate top cited domains`). Don't rewrite pushed history.
 4. **Open a pull request into `main`** titled as a Conventional Commit (72 characters or fewer; it becomes the squashed commit subject), with `Closes #<issue>` in the description and the checklist completed.
-5. **CI must pass.** Required checks: `Build`, `E2E Integration Tests`, `Scheduling Policy Verification`, `Smoke`, and `Policy` (branch name, title, linked issue, test policy, strict typing). The `PR Policy` workflow enforces the conventions in steps 2 to 4.
+5. **CI must pass.** Required checks: `Build`, `E2E Integration Tests`, `Scheduling Policy Verification`, `Smoke Tests` and `Policy` (branch name, title, linked issue, test policy, strict typing). The `PR Policy` workflow enforces the conventions in steps 2 to 4.
 6. **Squash-merge.** Merge commits and rebase merges are disabled; the branch is deleted on merge. Nobody pushes to `main` directly.
 7. **Merging to `main` deploys** to Cloud Run (`.github/workflows/deploy.yaml`, `infra/gcp/release.sh`): build, migrate, roll out, health check. A failed deploy is fixed forward with a new issue and branch, or rolled back with the command in `release.sh`.
 
