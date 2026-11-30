@@ -32,7 +32,9 @@ const job = (state: string, createdOn: Date) => ({ state, createdOn });
 beforeEach(() => {
 	for (const fn of Object.values(mocks)) fn.mockReset();
 	mocks.findBrand.mockResolvedValue({ website: "nike.com", name: "Nike" });
-	mocks.rows.mockResolvedValueOnce([{ value: "best trainers", tags: ["shoes"] }]).mockResolvedValueOnce([{ name: "Adidas" }]);
+	mocks.rows
+		.mockResolvedValueOnce([{ value: "best trainers", tags: ["shoes"] }])
+		.mockResolvedValueOnce([{ name: "Adidas" }]);
 });
 
 describe("enqueuePromptSuggestions", () => {
