@@ -22,7 +22,7 @@ describe("logoutLocation", () => {
 		);
 	});
 
-	it("ends the Authentik session and comes back to the public URL", () => {
+	it("sends Authentik sign-out to the provider's end-session page, without a return address it would reject", () => {
 		const location = new URL(
 			logoutLocation(containerUrl, {
 				DEPLOYMENT_MODE: "authentik",
@@ -32,7 +32,7 @@ describe("logoutLocation", () => {
 		);
 
 		expect(location.origin + location.pathname).toBe("https://auth.example.com/application/o/aeo/end-session/");
-		expect(location.searchParams.get("post_logout_redirect_uri")).toBe("https://app.example.com/");
+		expect(location.search).toBe("");
 	});
 
 	it("accepts an Authentik issuer that already ends in a slash", () => {
