@@ -19,7 +19,9 @@ REGISTRY="$REGION-docker.pkg.dev/$PROJECT/$AR_REPO"
 gc() { gcloud --project="$PROJECT" --quiet "$@"; }
 
 say "Building images for $TAG"
-gc builds submit "$ROOT" --config="$HERE/cloudbuild.yaml" --substitutions="_REPO=$REGISTRY,_TAG=$TAG"
+# An explicit staging directory spares the deployer a project-wide bucket listing.
+gc builds submit "$ROOT" --config="$HERE/cloudbuild.yaml" --substitutions="_REPO=$REGISTRY,_TAG=$TAG" \
+  --gcs-source-staging-dir="gs://${PROJECT}_cloudbuild/source"
 
 say "Migrating the database"
 gc run jobs update "$MIGRATE_JOB" --region="$REGION" --image="$REGISTRY/migrate:$TAG"
