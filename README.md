@@ -38,6 +38,13 @@ ADMIN_DATABASE_URL='postgresql://admin:...@host:5432/postgres' infra/gcp/create-
 infra/gcp/deploy.sh      # images, secrets, jobs, service, scheduler
 ```
 
+The app is served on https://aeo.elitale.com by a Cloudflare Worker (Cloud Run cannot map a custom domain in Mumbai). The worker's origin host is supplied at deploy time:
+
+```bash
+cd infra/cloudflare
+pnpm dlx wrangler@4 deploy --var ORIGIN_HOST:$(gcloud run services describe elmo-web --region=<region> --format='value(status.url)' | sed 's|https://||')
+```
+
 Releases happen automatically when a pull request merges into `main` (see below). One-time CI setup: `infra/gcp/setup-github-deploy.sh`.
 
 ## Contributing

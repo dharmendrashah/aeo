@@ -1,0 +1,9 @@
+name = "aeo-proxy"
+main = "worker.ts"
+compatibility_date = "2026-11-01"
+workers_dev = false
+
+# Creates the DNS record and certificate for the name (the zone is on this Cloudflare account).
+routes = [{ pattern = "aeo.elitale.com", custom_domain = true }]
+
+# ORIGIN_HOST is passed at deploy time (see the README), so the Cloud Run hostname is not committed.

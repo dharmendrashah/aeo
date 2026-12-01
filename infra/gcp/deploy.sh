@@ -23,7 +23,7 @@ APP_URL="https://$WEB_SERVICE-$PROJECT_NUMBER.$REGION.run.app"
 # The service's own URL is the one browsers use, and the app only trusts the origin it is configured with.
 EXISTING_URL="$(gc run services describe "$WEB_SERVICE" --region="$REGION" --format='value(status.url)' 2>/dev/null || true)"
 [ -z "$EXISTING_URL" ] || APP_URL="$EXISTING_URL"
-[ -z "${APP_URL_OVERRIDE:-}" ] || APP_URL="$APP_URL_OVERRIDE"
+[ -z "$PUBLIC_URL" ] || APP_URL="$PUBLIC_URL"
 JOB_NAME="projects/$PROJECT/locations/$REGION/jobs/$WORKER_JOB"
 
 say "Enabling APIs"
@@ -52,7 +52,8 @@ secret_put() { # name value
 }
 
 say "Authentik: register $APP_URL (and localhost) for the aeo application"
-python3 "$ROOT/infra/authentik/setup.py" --app-url "$APP_URL" --app-url http://localhost:3410
+SERVICE_URL="${EXISTING_URL:-https://$WEB_SERVICE-$PROJECT_NUMBER.$REGION.run.app}"
+python3 "$ROOT/infra/authentik/setup.py" --app-url "$APP_URL" --app-url "$SERVICE_URL" --app-url http://localhost:3410
 
 say "Secrets"
 for key in $SECRET_KEYS; do
@@ -100,7 +101,7 @@ gc run deploy "$WEB_SERVICE" --image="$REGISTRY/web:latest" --region="$REGION" -
 
 # A first deploy can only guess the URL; correct it once Cloud Run has assigned the real one.
 ACTUAL_URL="$(gc run services describe "$WEB_SERVICE" --region="$REGION" --format='value(status.url)')"
-if [ "$ACTUAL_URL" != "$APP_URL" ]; then
+if [ -z "$PUBLIC_URL" ] && [ "$ACTUAL_URL" != "$APP_URL" ]; then
   say "Switching APP_URL to the service's own URL: $ACTUAL_URL"
   python3 "$ROOT/infra/authentik/setup.py" --app-url "$ACTUAL_URL" --app-url "$APP_URL" --app-url http://localhost:3410
   gc run services update "$WEB_SERVICE" --region="$REGION" --update-env-vars="APP_URL=$ACTUAL_URL,VITE_APP_URL=$ACTUAL_URL"
