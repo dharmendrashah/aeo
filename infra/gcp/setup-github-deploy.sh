@@ -40,6 +40,11 @@ for target in "$RUNTIME_SA" "$BUILD_SA"; do
     --member="serviceAccount:$DEPLOY_SA" --role=roles/iam.serviceAccountUser >/dev/null
 done
 
+# gcloud builds submit reads the source bucket's metadata, which object-level roles don't cover.
+gcloud storage buckets add-iam-policy-binding "gs://${PROJECT}_cloudbuild" \
+  --member="serviceAccount:$DEPLOY_SA" --role=roles/storage.admin --project="$PROJECT" >/dev/null 2>&1 \
+  || echo "Note: gs://${PROJECT}_cloudbuild does not exist yet; re-run this script after the first build."
+
 say "Workload Identity pool for GitHub"
 gc iam workload-identity-pools describe "$WIF_POOL" --location=global >/dev/null 2>&1 \
   || gc iam workload-identity-pools create "$WIF_POOL" --location=global --display-name="GitHub"
