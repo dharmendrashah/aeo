@@ -96,7 +96,7 @@ gc run jobs deploy "$WORKER_JOB" --image="$REGISTRY/worker:latest" $COMMON_JOB -
 say "Web service"
 gc run deploy "$WEB_SERVICE" --image="$REGISTRY/web:latest" --region="$REGION" --service-account="$RUNTIME_SA" \
   --set-secrets="$SECRET_FLAGS" --env-vars-file="$ENV_YAML" \
-  --port=3000 --cpu=1 --memory=1Gi --min-instances=1 --max-instances=3 --concurrency=40 --timeout=300 \
+  --port=3000 --cpu=1 --memory=1Gi --min-instances=0 --max-instances=3 --concurrency=40 --timeout=300 \
   --allow-unauthenticated
 
 # A first deploy can only guess the URL; correct it once Cloud Run has assigned the real one.
