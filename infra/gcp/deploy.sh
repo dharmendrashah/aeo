@@ -20,6 +20,9 @@ gcloud auth print-access-token >/dev/null || { echo "Run: gcloud auth login"; ex
 PROJECT_NUMBER="$(gcloud projects describe "$PROJECT" --format='value(projectNumber)')"
 REGISTRY="$REGION-docker.pkg.dev/$PROJECT/$AR_REPO"
 APP_URL="https://$WEB_SERVICE-$PROJECT_NUMBER.$REGION.run.app"
+# The service's own URL is the one browsers use, and the app only trusts the origin it is configured with.
+EXISTING_URL="$(gc run services describe "$WEB_SERVICE" --region="$REGION" --format='value(status.url)' 2>/dev/null || true)"
+[ -z "$EXISTING_URL" ] || APP_URL="$EXISTING_URL"
 [ -z "${APP_URL_OVERRIDE:-}" ] || APP_URL="$APP_URL_OVERRIDE"
 JOB_NAME="projects/$PROJECT/locations/$REGION/jobs/$WORKER_JOB"
 
@@ -94,6 +97,16 @@ gc run deploy "$WEB_SERVICE" --image="$REGISTRY/web:latest" --region="$REGION" -
   --set-secrets="$SECRET_FLAGS" --env-vars-file="$ENV_YAML" \
   --port=3000 --cpu=1 --memory=1Gi --min-instances=1 --max-instances=3 --concurrency=40 --timeout=300 \
   --allow-unauthenticated
+
+# A first deploy can only guess the URL; correct it once Cloud Run has assigned the real one.
+ACTUAL_URL="$(gc run services describe "$WEB_SERVICE" --region="$REGION" --format='value(status.url)')"
+if [ "$ACTUAL_URL" != "$APP_URL" ]; then
+  say "Switching APP_URL to the service's own URL: $ACTUAL_URL"
+  python3 "$ROOT/infra/authentik/setup.py" --app-url "$ACTUAL_URL" --app-url "$APP_URL" --app-url http://localhost:3410
+  gc run services update "$WEB_SERVICE" --region="$REGION" --update-env-vars="APP_URL=$ACTUAL_URL,VITE_APP_URL=$ACTUAL_URL"
+  gc run jobs update "$WORKER_JOB" --region="$REGION" --update-env-vars="APP_URL=$ACTUAL_URL,VITE_APP_URL=$ACTUAL_URL"
+  APP_URL="$ACTUAL_URL"
+fi
 
 say "Letting web and the scheduler start the worker job"
 for sa in "$RUNTIME_SA" "$SCHEDULER_SA"; do
