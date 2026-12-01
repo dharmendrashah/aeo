@@ -12,6 +12,7 @@
 			"packages/**",
 			"scripts/ci/**",
 			"infra/gcp/**/*.ts",
+			"infra/cloudflare/**/*.ts",
 			"!**/node_modules",
 			"!packages/ui/src/components",
 			"!**/routeTree.gen.ts",

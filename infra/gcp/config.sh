@@ -6,6 +6,9 @@ HERE_CONFIG="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT="${PROJECT:?set PROJECT (environment or infra/gcp/local.env)}"
 REGION="${REGION:?set REGION (environment or infra/gcp/local.env)}"
 
+# The public address of the app. Empty means the Cloud Run service URL.
+PUBLIC_URL="${PUBLIC_URL-https://aeo.elitale.com}"
+
 AR_REPO="elmo"
 WEB_SERVICE="elmo-web"
 WORKER_JOB="elmo-worker"
