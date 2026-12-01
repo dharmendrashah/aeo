@@ -23,9 +23,8 @@ export function logoutLocation(requestUrl: string, env: LogoutEnv): string {
 
 	if (env.DEPLOYMENT_MODE === "authentik" && env.AUTHENTIK_ISSUER) {
 		const issuer = env.AUTHENTIK_ISSUER.endsWith("/") ? env.AUTHENTIK_ISSUER : `${env.AUTHENTIK_ISSUER}/`;
-		const endSession = new URL("end-session/", issuer);
-		endSession.searchParams.set("post_logout_redirect_uri", baseUrl);
-		return endSession.toString();
+		// Authentik rejects a return address that arrives without an id_token_hint, so none is sent.
+		return new URL("end-session/", issuer).toString();
 	}
 
 	return baseUrl;
