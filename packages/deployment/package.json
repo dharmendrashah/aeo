@@ -27,7 +27,7 @@
 		"better-auth": "catalog:",
 		"disposable-email-domains": "^1.0.62",
 		"drizzle-orm": "catalog:",
-		"resend": "^6.39.0",
+		"resend": "^6.40.1",
 		"stripe": "catalog:",
 		"zod": "catalog:"
 	},
