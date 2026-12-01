@@ -17,7 +17,7 @@ GITHUB_REPO="${GITHUB_REPO:?set GITHUB_REPO=owner/name}"
 DEPLOY_SA_NAME="elmo-deployer"
 DEPLOY_SA="$DEPLOY_SA_NAME@$PROJECT.iam.gserviceaccount.com"
 WIF_POOL="github"
-WIF_PROVIDER="aeo"
+WIF_PROVIDER="aeo-repo"
 gc() { gcloud --project="$PROJECT" --quiet "$@"; }
 
 PROJECT_NUMBER="$(gcloud projects describe "$PROJECT" --format='value(projectNumber)')"

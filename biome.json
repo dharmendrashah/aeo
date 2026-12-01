@@ -11,6 +11,7 @@
 			"apps/**",
 			"packages/**",
 			"scripts/ci/**",
+			"infra/gcp/**/*.ts",
 			"!**/node_modules",
 			"!packages/ui/src/components",
 			"!**/routeTree.gen.ts",
