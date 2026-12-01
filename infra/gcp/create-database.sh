@@ -21,7 +21,8 @@ gc services enable secretmanager.googleapis.com >/dev/null
 if gc secrets describe aeo-db-password >/dev/null 2>&1; then
   APP_PASSWORD="$(gc secrets versions access latest --secret=aeo-db-password)"
 else
-  APP_PASSWORD="$(openssl rand -hex 24)"
+  # The suffix satisfies servers that require upper, lower, digit and symbol characters.
+  APP_PASSWORD="$(openssl rand -hex 24)Aa1-"
   printf '%s' "$APP_PASSWORD" | gc secrets create aeo-db-password --data-file=- --replication-policy=automatic >/dev/null
 fi
 export APP_PASSWORD

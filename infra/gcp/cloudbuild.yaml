@@ -1,17 +1,22 @@
+# BuildKit is required: the default builder runs every stage before the target,
+# so the worker and migrate images would each rebuild the web bundle.
 # Builds the three images from docker/Dockerfile in parallel.
 # gcloud builds submit . --config infra/gcp/cloudbuild.yaml --substitutions=_REPO=REGION-docker.pkg.dev/PROJECT/elmo,_TAG=<tag>
 steps:
   - id: web
     name: gcr.io/cloud-builders/docker
     args: [build, --target, web, -f, docker/Dockerfile, -t, "${_REPO}/web:${_TAG}", -t, "${_REPO}/web:latest", .]
+    env: ["DOCKER_BUILDKIT=1"]
     waitFor: ["-"]
   - id: worker
     name: gcr.io/cloud-builders/docker
     args: [build, --target, worker, -f, docker/Dockerfile, -t, "${_REPO}/worker:${_TAG}", -t, "${_REPO}/worker:latest", .]
+    env: ["DOCKER_BUILDKIT=1"]
     waitFor: ["-"]
   - id: migrate
     name: gcr.io/cloud-builders/docker
     args: [build, --target, migrate, -f, docker/Dockerfile, -t, "${_REPO}/migrate:${_TAG}", -t, "${_REPO}/migrate:latest", .]
+    env: ["DOCKER_BUILDKIT=1"]
     waitFor: ["-"]
 images:
   - "${_REPO}/web:${_TAG}"
