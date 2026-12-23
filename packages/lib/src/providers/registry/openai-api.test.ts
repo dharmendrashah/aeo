@@ -65,6 +65,18 @@ describe("openai-api run", () => {
 	});
 });
 
+describe("openai-api custom endpoint", () => {
+	afterEach(() => {
+		vi.unstubAllEnvs();
+	});
+
+	it("omits max_tool_calls when OPENAI_BASE_URL points at a router", async () => {
+		vi.stubEnv("OPENAI_BASE_URL", "https://router.example/v1");
+		await openaiApi.run("chatgpt", "prompt", { webSearch: true, version: "gpt-5-mini" });
+		expect(sentArgs().providerOptions).toEqual({ openai: {} });
+	});
+});
+
 describe("openai-api citations", () => {
 	it("keeps url sources and ignores document sources", async () => {
 		aiMock.generateText.mockResolvedValue(

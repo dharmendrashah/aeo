@@ -29,6 +29,11 @@ function getOpenAIResponsesModel(model: string) {
 	return provider.responses(model);
 }
 
+/** Routers that speak the Responses API reject OpenAI's max_tool_calls parameter. */
+function maxToolCallsOption(limit: number) {
+	return getCredential("OPENAI_BASE_URL") ? {} : { maxToolCalls: limit };
+}
+
 type WebSearchOutput = InferToolOutput<ReturnType<typeof openai.tools.webSearch>>;
 
 /**
@@ -68,7 +73,7 @@ async function runOpenAI(prompt: string, model: string, options?: ProviderOption
 		...(webSearch
 			? {
 					tools: { web_search: openai.tools.webSearch({ searchContextSize: OPENAI_WEB_SEARCH_CONTEXT_SIZE }) },
-					providerOptions: { openai: { maxToolCalls: OPENAI_WEB_SEARCH_MAX_TOOL_CALLS } },
+					providerOptions: { openai: maxToolCallsOption(OPENAI_WEB_SEARCH_MAX_TOOL_CALLS) },
 				}
 			: {}),
 	});
@@ -117,7 +122,7 @@ export const openaiApi: Provider = {
 						tools: {
 							web_search: openai.tools.webSearch({ searchContextSize: RESEARCH_WEB_SEARCH_CONTEXT_SIZE }),
 						},
-						providerOptions: { openai: { maxToolCalls: RESEARCH_WEB_SEARCH_MAX_USES } },
+						providerOptions: { openai: maxToolCallsOption(RESEARCH_WEB_SEARCH_MAX_USES) },
 					}
 				: {}),
 		});
