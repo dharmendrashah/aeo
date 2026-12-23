@@ -17,7 +17,7 @@ const stored = (result: { rawOutput: unknown }) => extractRun(result.rawOutput, 
 const CAP = API_PROVIDER_MAX_OUTPUT_TOKENS["openai-api"];
 
 /** `sources` and `content` are non-optional on a real generateText result. */
-function generated(over: Record<string, any> = {}) {
+function generated(over: Record<string, unknown> = {}) {
 	return { text: "answer", sources: [], content: [], ...over };
 }
 
@@ -30,8 +30,8 @@ afterEach(() => {
 	vi.restoreAllMocks();
 });
 
-function sentArgs(): Record<string, any> {
-	return aiMock.generateText.mock.calls[0][0] as Record<string, any>;
+function sentArgs(): Record<string, unknown> {
+	return aiMock.generateText.mock.calls[0][0] as Record<string, unknown>;
 }
 
 describe("openai-api run", () => {
@@ -159,7 +159,7 @@ describe("openai-api stored payload", () => {
 });
 
 describe("openai-api web queries", () => {
-	function searchResult(action: Record<string, any>) {
+	function searchResult(action: Record<string, unknown>) {
 		return generated({ content: [{ type: "tool-result", toolName: "web_search", output: { action } }] });
 	}
 
